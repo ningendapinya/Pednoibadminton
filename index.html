@@ -897,28 +897,49 @@
       margin-top:3px;
     }
 
-    @media(max-width:1500px){
-      .courts{
-        grid-template-columns:repeat(5,230px);
-        overflow-x:auto;
-        overflow-y:hidden;
-        padding-bottom:10px;
-        scroll-snap-type:x mandatory;
-        -webkit-overflow-scrolling:touch;
+    @media (max-width: 1500px) {
+      .mainGrid {
+        grid-template-columns: minmax(340px, 520px) minmax(0, 1fr);
       }
-      .court{scroll-snap-align:start}
+
+      .courts {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        overflow-x: visible;
+        padding-bottom: 0;
+        scroll-snap-type: none;
+      }
     }
 
-    @media(max-width:1280px){
-      .mainGrid{grid-template-columns:620px minmax(0,1fr)}
-      .rightStack{
-        grid-column:1/-1;
-        display:grid;
-        grid-template-columns:1fr 1fr;
-        gap:16px;
+    @media (max-width: 1100px) {
+      .courts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-      .statsCard{grid-column:1/-1}
-      .summaryBar{grid-template-columns:repeat(4,1fr)}
+    }
+
+    @media (max-width: 900px) {
+      .mainGrid {
+        grid-template-columns: 1fr;
+      }
+
+      .courts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        overflow-x: visible;
+        padding-bottom: 0;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .courts {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-wrap {
+        overflow-x: hidden;
+      }
+
+      .statsTable {
+        min-width: 0;
+      }
     }
 
     @media(max-width:900px){
@@ -2192,6 +2213,7 @@
       renderRecent();
       renderStats();
       renderScoreboard();
+      syncTabletLayout();
     }
 
     function slotHtml(courtId, slotIndex, id){
@@ -2528,6 +2550,8 @@
       }
     });
 
+    window.addEventListener("resize", syncTabletLayout);
+
     load();
     clean();
     render();
@@ -2540,6 +2564,22 @@
         }
       });
     }, 500);
+
+  function syncTabletLayout() {
+    const courtsEl = byId("courts");
+    if (!courtsEl) return;
+
+    const w = window.innerWidth;
+    if (w > 1500) {
+      courtsEl.style.gridTemplateColumns = "repeat(5, minmax(0, 1fr))";
+    } else if (w > 1100) {
+      courtsEl.style.gridTemplateColumns = "repeat(3, minmax(0, 1fr))";
+    } else if (w > 640) {
+      courtsEl.style.gridTemplateColumns = "repeat(2, minmax(0, 1fr))";
+    } else {
+      courtsEl.style.gridTemplateColumns = "1fr";
+    }
+  }
   </script>
 </body>
 </html>
